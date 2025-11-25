@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Manokan Management System
 
-## Getting Started
+Simple role-based CRUD dashboard for tracking chicken batches. Built with Next.js App Router, Tailwind, MySQL (via `mysql2`), and NextAuth for both admin credentials and Google OAuth login.
 
-First, run the development server:
+### Features
+- Admin-only CRUD over `chickens` table
+- Viewer dashboard (Google logins become users automatically)
+- NextAuth credentials provider using default `admin/admin`
+- RESTful API routes backed by MySQL, ready for Vercel deploy
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### 1. Environment variables
+Copy `env.example` to `.env.local` (or configure in Vercel) and update the values:
+
+```
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=long-random-string
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+
+MYSQL_HOST=...
+MYSQL_PORT=3306
+MYSQL_DATABASE=manokan
+MYSQL_USER=...
+MYSQL_PASSWORD=...
+
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> Google OAuth requires the callback `https://YOUR_DOMAIN/api/auth/callback/google` (replace domain for local dev).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Provision the database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sql
+-- run inside your MySQL database
+source db/schema.sql;
+```
 
-## Learn More
+The dashboard expects a table named `chickens` with the columns defined in `db/schema.sql`.
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Install & run
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev
+# Visit http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Admin users can log in with the credential form; all Google sign-ins are stored as read-only viewers.
 
-## Deploy on Vercel
+### 4. Deploy to Vercel
+1. Push this folder (`manokan-ms`) to your Git repository.
+2. Create a Vercel project that points to the same directory.
+3. Add the environment variables from `env.example` in the Vercel dashboard.
+4. Provision a production MySQL database (e.g., PlanetScale, Neon/MySQL, etc.) and run `db/schema.sql`.
+5. Trigger a deployment—no extra build steps are required beyond `npm run build`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Tech stack
+- Next.js 16 App Router + Route Handlers
+- Tailwind CSS v4
+- NextAuth (credentials + Google providers, JWT sessions)
+- MySQL with `mysql2/promise`
