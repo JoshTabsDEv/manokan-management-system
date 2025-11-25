@@ -1,4 +1,5 @@
 import { getServerSession } from "next-auth/next";
+import type { Session } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getChickens } from "@/lib/chickens";
 import LoginCard from "@/components/LoginCard";
@@ -7,7 +8,7 @@ import UserDashboard from "@/components/UserDashboard";
 import DashboardHeader from "@/components/DashboardHeader";
 
 export default async function Home() {
-  const session = await getServerSession(authOptions);
+  const session = (await getServerSession(authOptions)) as Session | null;
 
   if (!session) {
     return (

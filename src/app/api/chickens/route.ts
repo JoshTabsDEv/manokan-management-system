@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
+import type { Session } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { createChicken, getChickens } from "@/lib/chickens";
 
@@ -9,7 +10,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
+  const session = (await getServerSession(authOptions)) as Session | null;
 
   if (session?.user?.role !== "admin") {
     return NextResponse.json({ message: "Unauthorized" }, { status: 403 });

@@ -1,4 +1,4 @@
-import type { NextAuthOptions } from "next-auth";
+import type { NextAuthOptions } from "next-auth/";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 
@@ -48,7 +48,8 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.role = (token.role as "admin" | "user") ?? "user";
+        (session.user as typeof session.user & { role?: "admin" | "user" }).role =
+          (token.role as "admin" | "user") ?? "user";
       }
       return session;
     },

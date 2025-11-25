@@ -35,7 +35,7 @@ export async function getChickens(): Promise<ChickenRecord[]> {
     );
     return rows.map(mapRow);
   } catch (error) {
-    handleDbError(error);
+    return handleDbError(error);
   }
 }
 
@@ -53,7 +53,7 @@ export async function createChicken(input: ChickenInput): Promise<ChickenRecord>
 
     return mapRow(rows[0]);
   } catch (error) {
-    handleDbError(error);
+    return handleDbError(error);
   }
 }
 
@@ -71,7 +71,7 @@ export async function updateChicken(id: number, input: ChickenInput): Promise<Ch
 
     return mapRow(rows[0]);
   } catch (error) {
-    handleDbError(error);
+    return handleDbError(error);
   }
 }
 
